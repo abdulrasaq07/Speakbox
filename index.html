@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Speakbox</title>
+<meta name="theme-color" content="#14213d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Speakbox">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#14213d;--mute:#5d6578;--line:#dde0e7;--accent:#e8590c;--on:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1320;--card:#1a2033;--ink:#eef0f6;--mute:#9aa2b8;--line:#2c344c;--accent:#ff7a2f;--on:#14100d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;padding:env(safe-area-inset-top) 16px calc(40px + env(safe-area-inset-bottom))}
+main{max-width:680px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 0}
+h1{font-size:22px;margin:0}h2{font-size:15px;margin:22px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+textarea,input,select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
+textarea{min-height:150px;resize:vertical}
+button,a.btn{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 13px;text-decoration:none;display:inline-block}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}
+#go{width:100%;padding:14px;margin-top:14px}
+button:disabled{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>select,.row>input{flex:1;min-width:130px;width:auto}
+.mute{color:var(--mute);font-size:13px}
+#voices{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;max-height:380px;overflow:auto;margin-top:8px}
+.voice{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px;cursor:pointer}
+.voice[aria-checked=true]{border-color:var(--accent)}
+.voice b{display:block;overflow-wrap:anywhere}
+.voice button{padding:4px 10px;font-size:13px;margin-top:6px}
+audio{width:100%;margin:8px 0}
+.item{margin-bottom:10px}.item p{margin:4px 0;overflow-wrap:anywhere}
+#msg{color:var(--accent);margin-top:8px;min-height:1.4em}
+label{display:block;margin:10px 0 4px;font-size:14px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Speakbox</h1><button id="openSettings">Settings</button></header>
+
+<section id="settings" class="card" hidden>
+  <label for="key">Your OpenRouter API key</label>
+  <input id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Starts with sk-or-">
+  <p class="mute">Saved only on this device and sent only to OpenRouter. Manage keys at <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener">openrouter.ai</a>.</p>
+  <div class="row"><button class="primary" id="saveKey">Save key</button><button id="clearKey">Remove key</button></div>
+</section>
+
+<p class="mute">Fish Audio S3 Pro (free). Without bought credits, OpenRouter allows 50 free requests a day.</p>
+<textarea id="text" placeholder="Type or paste your text" aria-label="Text to speak"></textarea>
+<div class="mute" id="count"></div>
+
+<h2>Voice</h2>
+<div class="row">
+  <input id="search" type="search" placeholder="Search voices" aria-label="Search voices">
+  <select id="kind" aria-label="Filter"><option value="">All voices</option><option value="Female">Female</option><option value="Male">Male</option><option value="Added">Added by you</option></select>
+</div>
+<div id="voices" role="radiogroup" aria-label="Voices"></div>
+<details class="card" style="margin-top:8px"><summary>Add another voice</summary>
+  <p class="mute">Find a voice on <a href="https://fish.audio" target="_blank" rel="noopener">fish.audio</a>, open it, and copy the page link.</p>
+  <label for="vname">Name it</label><input id="vname">
+  <label for="vid">Voice link or ID</label><input id="vid" autocapitalize="off" spellcheck="false">
+  <p><button id="addVoice">Add voice</button></p>
+</details>
+<button class="primary" id="go">Generate voice</button>
+<div id="msg" role="status"></div>
+
+<h2>Your audio</h2>
+<div id="history"></div>
+<p class="mute">The last 30 clips are kept on this device. Download any you want to keep.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
